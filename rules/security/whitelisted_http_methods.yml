@@ -1,0 +1,23 @@
+rules:
+  - id: whitelisted-method-without-http-methods
+    languages: [python]
+    severity: ERROR
+    paths:
+      exclude:
+        - "**/test_*.py"
+        - "**/tests/**"
+    pattern-either:
+      - patterns:
+          - pattern: |
+              @frappe.whitelist(...)
+              def $FUNC(...): ...
+          - pattern-not: |
+              @frappe.whitelist(..., methods=$METHODS, ...)
+              def $FUNC(...): ...
+      # methods=None is the default: every HTTP method
+      - pattern: |
+          @frappe.whitelist(..., methods=None, ...)
+          def $FUNC(...): ...
+    message: >-
+      '$FUNC' is whitelisted without `methods=`, so it accepts every HTTP method.
+      Set `methods=["POST"]` if it changes data, or `methods=["GET", "POST"]` if it only reads.
