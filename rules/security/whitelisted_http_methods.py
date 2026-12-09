@@ -1,9 +1,28 @@
 import frappe
+from frappe import whitelist
 
 
 # ruleid: whitelisted-method-without-http-methods
 @frappe.whitelist()
 def no_methods():
+	pass
+
+
+# ruleid: whitelisted-method-without-http-methods
+@frappe.whitelist(methods=None)
+def methods_none():
+	pass
+
+
+# ruleid: whitelisted-method-without-http-methods
+@whitelist()
+def imported_decorator():
+	pass
+
+
+# ok: whitelisted-method-without-http-methods
+@whitelist(methods=["POST"])
+def imported_decorator_with_methods():
 	pass
 
 

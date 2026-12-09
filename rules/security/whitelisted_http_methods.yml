@@ -6,12 +6,17 @@ rules:
       exclude:
         - "**/test_*.py"
         - "**/tests/**"
-    patterns:
+    pattern-either:
+      - patterns:
+          - pattern: |
+              @frappe.whitelist(...)
+              def $FUNC(...): ...
+          - pattern-not: |
+              @frappe.whitelist(..., methods=$METHODS, ...)
+              def $FUNC(...): ...
+      # methods=None is the default: every HTTP method
       - pattern: |
-          @frappe.whitelist(...)
-          def $FUNC(...): ...
-      - pattern-not: |
-          @frappe.whitelist(..., methods=$METHODS, ...)
+          @frappe.whitelist(..., methods=None, ...)
           def $FUNC(...): ...
     message: >-
       '$FUNC' is whitelisted without `methods=`, so it accepts every HTTP method.
